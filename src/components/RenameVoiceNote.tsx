@@ -5,17 +5,19 @@ import {
   TextInput,
   View,
   Pressable,
-  Modal,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import RenameVoiceNoteModal from "./RenameVoiceNoteModal";
 
 type RenameVoiceNoteProps = {
+  visible: boolean;
   currentName: string;
   onRename: (name: string) => void;
   onCancel: () => void;
 };
 
 export default function RenameVoiceNote({
+  visible,
   currentName,
   onRename,
   onCancel,
@@ -33,92 +35,72 @@ export default function RenameVoiceNote({
   };
 
   return (
-    <Modal
-      visible={true}
-      transparent
-      animationType="fade"
-      onRequestClose={onCancel}
+    <RenameVoiceNoteModal
+      visible={visible}
+      onClose={onCancel}
     >
-      <View style={styles.overlay}>
-        <View style={styles.container}>
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.title}>
-                Rename Voice Note
-              </Text>
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.title}>
+            Rename Voice Note
+          </Text>
 
-              <Text style={styles.subtitle}>
-                Give your recording a new name
-              </Text>
-            </View>
+          <Text style={styles.subtitle}>
+            Give your recording a new name
+          </Text>
+        </View>
 
-            <Pressable
-              style={styles.closeButton}
-              onPress={onCancel}
-            >
-              <Ionicons
-                name="close"
-                size={22}
-                color="#FFFFFF"
-              />
-            </Pressable>
-          </View>
+        <Pressable
+          style={styles.closeButton}
+          onPress={onCancel}
+        >
+          <Ionicons
+            name="close"
+            size={22}
+            color="#FFFFFF"
+          />
+        </Pressable>
+      </View>
 
-          <TextInput
-            style={styles.input}
-            value={name}
-            onChangeText={setName}
-            placeholder="Enter voice note name"
-            placeholderTextColor="#64748B"
-            autoFocus
+      <TextInput
+        style={styles.input}
+        value={name}
+        onChangeText={setName}
+        placeholder="Enter voice note name"
+        placeholderTextColor="#64748B"
+        autoFocus
+      />
+
+      <View style={styles.buttons}>
+        <Pressable
+          style={styles.cancelButton}
+          onPress={onCancel}
+        >
+          <Text style={styles.cancelText}>
+            Cancel
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.saveButton}
+          onPress={handleRename}
+        >
+          <Ionicons
+            name="checkmark"
+            size={20}
+            color="#FFFFFF"
           />
 
-          <View style={styles.buttons}>
-            <Pressable
-              style={styles.cancelButton}
-              onPress={onCancel}
-            >
-              <Text style={styles.cancelText}>
-                Cancel
-              </Text>
-            </Pressable>
-
-            <Pressable
-              style={styles.saveButton}
-              onPress={handleRename}
-            >
-              <Ionicons
-                name="checkmark"
-                size={20}
-                color="#FFFFFF"
-              />
-
-              <Text style={styles.saveText}>
-                Save
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+          <Text style={styles.saveText}>
+            Save
+          </Text>
+        </Pressable>
       </View>
-    </Modal>
+    </RenameVoiceNoteModal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.65)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-  },
-  container: {
-    width: "100%",
-    maxWidth: 400,
-    backgroundColor: "#111F33",
-    borderRadius: 20,
-    padding: 20,
-  },
   header: {
     flexDirection: "row",
     alignItems: "flex-start",
