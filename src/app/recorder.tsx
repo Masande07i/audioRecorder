@@ -21,23 +21,67 @@ export default function RecorderScreen() {
   const router = useRouter();
   const [isRecording, setIsRecording] = useState(false);
 
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
-  const recorderState = useAudioRecorderState(recorder);
+  const recorder = useAudioRecorder(
+    RecordingPresets.HIGH_QUALITY
+  );
+
+  const recorderState =
+    useAudioRecorderState(recorder);
 
   const waveformBars = [
     20, 35, 50, 30, 65, 45, 70, 40, 60, 30, 50, 75, 35,
   ];
 
   const formatTime = (milliseconds: number) => {
-    const totalSeconds = Math.floor(milliseconds / 1000);
+    const totalSeconds = Math.floor(
+      milliseconds / 1000
+    );
 
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const hours = Math.floor(
+      totalSeconds / 3600
+    );
+
+    const minutes = Math.floor(
+      (totalSeconds % 3600) / 60
+    );
+
     const seconds = totalSeconds % 60;
 
-    return `${hours.toString().padStart(2, "0")}:${minutes
+    return `${hours
       .toString()
-      .padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+      .padStart(2, "0")}:${minutes
+      .toString()
+      .padStart(2, "0")}:${seconds
+      .toString()
+      .padStart(2, "0")}`;
+  };
+
+  const generateAudioName = (
+    voiceNotes: VoiceNote[]
+  ) => {
+    let highestNumber = 0;
+
+    voiceNotes.forEach((voiceNote) => {
+      const match =
+        voiceNote.name.match(
+          /^Audio (\d+)$/
+        );
+
+      if (match) {
+        const number = Number(match[1]);
+
+        if (number > highestNumber) {
+          highestNumber = number;
+        }
+      }
+    });
+
+    const nextNumber =
+      highestNumber + 1;
+
+    return `Audio ${nextNumber
+      .toString()
+      .padStart(9, "0")}`;
   };
 
   const startRecording = async () => {
@@ -63,28 +107,40 @@ export default function RecorderScreen() {
 
     setIsRecording(false);
 
-    const duration = recorderState.durationMillis;
+    const duration =
+      recorderState.durationMillis;
+
     const uri = recorder.uri;
 
     if (!uri) {
-      Alert.alert("Error", "The recording could not be saved.");
+      Alert.alert(
+        "Error",
+        "The recording could not be saved."
+      );
       return;
     }
 
-    const voiceNote: VoiceNote = {
-      id: Date.now().toString(),
-      name: `Voice Note ${new Date().toLocaleDateString()}`,
-      uri: uri,
-      duration: duration,
-      createdAt: new Date().toISOString(),
-    };
-
     try {
-      const existingNotes = await AsyncStorage.getItem("voiceNotes");
+      const existingNotes =
+        await AsyncStorage.getItem(
+          "voiceNotes"
+        );
 
-      const voiceNotes: VoiceNote[] = existingNotes
-        ? JSON.parse(existingNotes)
-        : [];
+      const voiceNotes: VoiceNote[] =
+        existingNotes
+          ? JSON.parse(existingNotes)
+          : [];
+
+      const voiceNote: VoiceNote = {
+        id: Date.now().toString(),
+        name: generateAudioName(
+          voiceNotes
+        ),
+        uri: uri,
+        duration: duration,
+        createdAt:
+          new Date().toISOString(),
+      };
 
       voiceNotes.push(voiceNote);
 
@@ -95,12 +151,17 @@ export default function RecorderScreen() {
 
       Alert.alert(
         "Recording Saved",
-        `Duration: ${formatTime(duration)}`
+        `${voiceNote.name}\nDuration: ${formatTime(
+          duration
+        )}`
       );
 
       router.back();
     } catch (error) {
-      console.log("Error saving voice note:", error);
+      console.log(
+        "Error saving voice note:",
+        error
+      );
 
       Alert.alert(
         "Error",
@@ -123,30 +184,39 @@ export default function RecorderScreen() {
       </Pressable>
 
       <View style={styles.waveform}>
-        {waveformBars.map((height, index) => (
-          <View
-            key={index}
-            style={[
-              styles.waveBar,
-              { height },
-            ]}
-          />
-        ))}
+        {waveformBars.map(
+          (height, index) => (
+            <View
+              key={index}
+              style={[
+                styles.waveBar,
+                { height },
+              ]}
+            />
+          )
+        )}
       </View>
 
       <Text style={styles.timer}>
-        {formatTime(recorderState.durationMillis)}
+        {formatTime(
+          recorderState.durationMillis
+        )}
       </Text>
 
       <Text style={styles.status}>
-        {isRecording ? "Recording..." : "Ready to record"}
+        {isRecording
+          ? "Recording..."
+          : "Ready to record"}
       </Text>
 
-      <View style={styles.bottomControls}>
+      <View
+        style={styles.bottomControls}
+      >
         <Pressable
           style={[
             styles.recordButton,
-            isRecording && styles.stopButton,
+            isRecording &&
+              styles.stopButton,
           ]}
           onPress={
             isRecording
@@ -155,13 +225,19 @@ export default function RecorderScreen() {
           }
         >
           <Ionicons
-            name={isRecording ? "stop" : "mic"}
+            name={
+              isRecording
+                ? "stop"
+                : "mic"
+            }
             size={36}
             color="#FFFFFF"
           />
         </Pressable>
 
-        <Text style={styles.instruction}>
+        <Text
+          style={styles.instruction}
+        >
           {isRecording
             ? "Tap to stop recording"
             : "Tap to start recording"}
