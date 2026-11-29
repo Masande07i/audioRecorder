@@ -1,4 +1,8 @@
-import { useCallback, useState } from "react";
+import {
+  useCallback,
+  useMemo,
+  useState,
+} from "react";
 import {
   StyleSheet,
   Text,
@@ -7,12 +11,16 @@ import {
   FlatList,
   Alert,
 } from "react-native";
-import { useRouter, useFocusEffect } from "expo-router";
+import {
+  useRouter,
+  useFocusEffect,
+} from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { VoiceNote } from "../types/voiceNote";
 import VoiceNoteCard from "../components/voiceNoteCard";
 import RenameVoiceNote from "../components/RenameVoiceNote";
+import SearchVoiceNotes from "../components/SearchVoiceNotes";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -25,6 +33,9 @@ export default function HomeScreen() {
 
   const [renameNote, setRenameNote] =
     useState<VoiceNote | null>(null);
+
+  const [searchText, setSearchText] =
+    useState("");
 
   const loadVoiceNotes = async () => {
     try {
@@ -49,6 +60,14 @@ export default function HomeScreen() {
       loadVoiceNotes();
     }, [])
   );
+
+  const filteredVoiceNotes = useMemo(() => {
+    return voiceNotes.filter((voiceNote) =>
+      voiceNote.name
+        .toLowerCase()
+        .includes(searchText.toLowerCase())
+    );
+  }, [voiceNotes, searchText]);
 
   const deleteVoiceNote = async (
     id: string
@@ -134,47 +153,68 @@ export default function HomeScreen() {
         Record and save your thoughts
       </Text>
 
-      {voiceNotes.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <Ionicons
-            name="mic-outline"
-            size={50}
-            color="#475569"
-          />
+      <SearchVoiceNotes
+        value={searchText}
+        onChangeText={setSearchText}
+      />
 
-          <Text style={styles.emptyTitle}>
-            No voice notes yet
-          </Text>
+              
+          {voiceNotes.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <Ionicons
+                name="mic-outline"
+                size={50}
+                color="#475569"
+              />
 
-          <Text style={styles.emptyText}>
-            Tap the microphone to record your first
-            voice note.
-          </Text>
-        </View>
-      ) : (
+              <Text style={styles.emptyTitle}>
+                No voice notes yet
+              </Text>
+
+              <Text style={styles.emptyText}>
+                Tap the microphone to record your first
+                voice note.
+              </Text>
+            </View>
+          ) : filteredVoiceNotes.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <Ionicons
+                name="search-outline"
+                size={50}
+                color="#475569"
+              />
+
+              <Text style={styles.emptyTitle}>
+                No voice notes found
+              </Text>
+
+              <Text style={styles.emptyText}>
+                Try searching with a different name.
+              </Text>
+            </View>
+          ) : (
         <FlatList
-          data={voiceNotes}
+          data={filteredVoiceNotes}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            
-          <VoiceNoteCard
-            voiceNote={item}
-            isSelected={selectedId === item.id}
-            onPress={() => {
-              if (selectedId === item.id) {
-                setSelectedId(null);
-              }
-            }}
-            onLongPress={() => {
-              setSelectedId(item.id);
-            }}
-            onRename={() => {
-              setRenameNote(item);
-            }}
-            onDelete={() => {
-              deleteVoiceNote(item.id);
-            }}
-          />
+            <VoiceNoteCard
+              voiceNote={item}
+              isSelected={selectedId === item.id}
+              onPress={() => {
+                if (selectedId === item.id) {
+                  setSelectedId(null);
+                }
+              }}
+              onLongPress={() => {
+                setSelectedId(item.id);
+              }}
+              onRename={() => {
+                setRenameNote(item);
+              }}
+              onDelete={() => {
+                deleteVoiceNote(item.id);
+              }}
+            />
           )}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
@@ -187,7 +227,6 @@ export default function HomeScreen() {
         onRename={renameVoiceNote}
         onCancel={() => setRenameNote(null)}
       />
-      
 
       <Pressable
         style={styles.recordButton}
