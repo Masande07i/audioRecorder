@@ -156,23 +156,25 @@ export default function HomeScreen() {
           data={voiceNotes}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <VoiceNoteCard
-              voiceNote={item}
-              isSelected={selectedId === item.id}
-              onLongPress={() => {
-                setSelectedId(
-                  selectedId === item.id
-                    ? null
-                    : item.id
-                );
-              }}
-              onRename={() => {
-                setRenameNote(item);
-              }}
-              onDelete={() => {
-                deleteVoiceNote(item.id);
-              }}
-            />
+            
+          <VoiceNoteCard
+            voiceNote={item}
+            isSelected={selectedId === item.id}
+            onPress={() => {
+              if (selectedId === item.id) {
+                setSelectedId(null);
+              }
+            }}
+            onLongPress={() => {
+              setSelectedId(item.id);
+            }}
+            onRename={() => {
+              setRenameNote(item);
+            }}
+            onDelete={() => {
+              deleteVoiceNote(item.id);
+            }}
+          />
           )}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}

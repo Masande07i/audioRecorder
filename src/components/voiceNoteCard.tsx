@@ -11,6 +11,7 @@ import { VoiceNote } from "../types/voiceNote";
 type VoiceNoteCardProps = {
   voiceNote: VoiceNote;
   isSelected: boolean;
+  onPress: () => void;
   onLongPress: () => void;
   onRename: () => void;
   onDelete: () => void;
@@ -19,6 +20,7 @@ type VoiceNoteCardProps = {
 export default function VoiceNoteCard({
   voiceNote,
   isSelected,
+  onPress,
   onLongPress,
   onRename,
   onDelete,
@@ -26,23 +28,13 @@ export default function VoiceNoteCard({
   const router = useRouter();
 
   const formatTime = (milliseconds: number) => {
-    const totalSeconds = Math.floor(
-      milliseconds / 1000
-    );
+    const totalSeconds = Math.floor(milliseconds / 1000);
 
-    const hours = Math.floor(
-      totalSeconds / 3600
-    );
-
-    const minutes = Math.floor(
-      (totalSeconds % 3600) / 60
-    );
-
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
 
-    return `${hours
-      .toString()
-      .padStart(2, "0")}:${minutes
+    return `${hours.toString().padStart(2, "0")}:${minutes
       .toString()
       .padStart(2, "0")}:${seconds
       .toString()
@@ -69,6 +61,7 @@ export default function VoiceNoteCard({
           styles.noteCard,
           isSelected && styles.selectedCard,
         ]}
+        onPress={onPress}
         onLongPress={onLongPress}
         delayLongPress={500}
       >
@@ -114,7 +107,6 @@ export default function VoiceNoteCard({
               size={20}
               color="#60A5FA"
             />
-
             <Text style={styles.renameText}>
               Rename
             </Text>
@@ -129,7 +121,6 @@ export default function VoiceNoteCard({
               size={20}
               color="#EF4444"
             />
-
             <Text style={styles.deleteText}>
               Delete
             </Text>
@@ -144,7 +135,6 @@ const styles = StyleSheet.create({
   wrapper: {
     marginBottom: 12,
   },
-
   noteCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -152,12 +142,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
   },
-
   selectedCard: {
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
   },
-
   noteIcon: {
     width: 48,
     height: 48,
@@ -166,24 +154,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-
   noteInfo: {
     flex: 1,
     marginLeft: 14,
   },
-
   noteName: {
     color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "600",
   },
-
   noteDetails: {
     color: "#94A3B8",
     fontSize: 13,
     marginTop: 5,
   },
-
   playButton: {
     width: 42,
     height: 42,
@@ -192,7 +176,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-
   actionContainer: {
     flexDirection: "row",
     backgroundColor: "#172A44",
@@ -201,7 +184,6 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 10,
   },
-
   actionButton: {
     flex: 1,
     flexDirection: "row",
@@ -212,13 +194,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#111F33",
     gap: 7,
   },
-
   renameText: {
     color: "#60A5FA",
     fontSize: 14,
     fontWeight: "600",
   },
-
   deleteText: {
     color: "#EF4444",
     fontSize: 14,
