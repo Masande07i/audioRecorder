@@ -181,13 +181,13 @@ export default function HomeScreen() {
         />
       )}
 
-      {renameNote && (
-        <RenameVoiceNote
-          currentName={renameNote.name}
-          onRename={renameVoiceNote}
-          onCancel={() => setRenameNote(null)}
-        />
-      )}
+      <RenameVoiceNote
+        visible={renameNote !== null}
+        currentName={renameNote?.name ?? ""}
+        onRename={renameVoiceNote}
+        onCancel={() => setRenameNote(null)}
+      />
+      
 
       <Pressable
         style={styles.recordButton}
