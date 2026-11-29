@@ -55,10 +55,7 @@ export default function VoiceNoteCard({
   };
 
   return (
-    <Pressable
-      style={styles.noteCard}
-      onPress={openVoiceNote}
-    >
+    <View style={styles.noteCard}>
       <View style={styles.noteIcon}>
         <Ionicons
           name="mic"
@@ -78,14 +75,17 @@ export default function VoiceNoteCard({
         </Text>
       </View>
 
-      <View style={styles.arrowButton}>
+      <Pressable
+        style={styles.playButton}
+        onPress={openVoiceNote}
+      >
         <Ionicons
-          name="chevron-forward"
+          name="play"
           size={20}
-          color="#94A3B8"
+          color="#FFFFFF"
         />
-      </View>
-    </Pressable>
+      </Pressable>
+    </View>
   );
 }
 
@@ -125,9 +125,11 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
-  arrowButton: {
-    width: 40,
-    height: 40,
+  playButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#60A5FA",
     alignItems: "center",
     justifyContent: "center",
   },
