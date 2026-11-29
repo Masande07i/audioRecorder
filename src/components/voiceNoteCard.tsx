@@ -10,10 +10,18 @@ import { VoiceNote } from "../types/voiceNote";
 
 type VoiceNoteCardProps = {
   voiceNote: VoiceNote;
+  isSelected: boolean;
+  onLongPress: () => void;
+  onRename: () => void;
+  onDelete: () => void;
 };
 
 export default function VoiceNoteCard({
   voiceNote,
+  isSelected,
+  onLongPress,
+  onRename,
+  onDelete,
 }: VoiceNoteCardProps) {
   const router = useRouter();
 
@@ -55,48 +63,99 @@ export default function VoiceNoteCard({
   };
 
   return (
-    <View style={styles.noteCard}>
-      <View style={styles.noteIcon}>
-        <Ionicons
-          name="mic"
-          size={22}
-          color="#60A5FA"
-        />
-      </View>
-
-      <View style={styles.noteInfo}>
-        <Text style={styles.noteName}>
-          {voiceNote.name}
-        </Text>
-
-        <Text style={styles.noteDetails}>
-          {formatDate(voiceNote.createdAt)} •{" "}
-          {formatTime(voiceNote.duration)}
-        </Text>
-      </View>
-
+    <View style={styles.wrapper}>
       <Pressable
-        style={styles.playButton}
-        onPress={openVoiceNote}
+        style={[
+          styles.noteCard,
+          isSelected && styles.selectedCard,
+        ]}
+        onLongPress={onLongPress}
+        delayLongPress={500}
       >
-        <Ionicons
-          name="play"
-          size={20}
-          color="#FFFFFF"
-        />
+        <View style={styles.noteIcon}>
+          <Ionicons
+            name="mic"
+            size={22}
+            color="#60A5FA"
+          />
+        </View>
+
+        <View style={styles.noteInfo}>
+          <Text style={styles.noteName}>
+            {voiceNote.name}
+          </Text>
+
+          <Text style={styles.noteDetails}>
+            {formatDate(voiceNote.createdAt)} •{" "}
+            {formatTime(voiceNote.duration)}
+          </Text>
+        </View>
+
+        <Pressable
+          style={styles.playButton}
+          onPress={openVoiceNote}
+        >
+          <Ionicons
+            name="play"
+            size={20}
+            color="#FFFFFF"
+          />
+        </Pressable>
       </Pressable>
+
+      {isSelected && (
+        <View style={styles.actionContainer}>
+          <Pressable
+            style={styles.actionButton}
+            onPress={onRename}
+          >
+            <Ionicons
+              name="create-outline"
+              size={20}
+              color="#60A5FA"
+            />
+
+            <Text style={styles.renameText}>
+              Rename
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.actionButton}
+            onPress={onDelete}
+          >
+            <Ionicons
+              name="trash-outline"
+              size={20}
+              color="#EF4444"
+            />
+
+            <Text style={styles.deleteText}>
+              Delete
+            </Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    marginBottom: 12,
+  },
+
   noteCard: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#111F33",
     borderRadius: 16,
     padding: 16,
-    marginBottom: 12,
+  },
+
+  selectedCard: {
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
   },
 
   noteIcon: {
@@ -132,5 +191,37 @@ const styles = StyleSheet.create({
     backgroundColor: "#60A5FA",
     alignItems: "center",
     justifyContent: "center",
+  },
+
+  actionContainer: {
+    flexDirection: "row",
+    backgroundColor: "#172A44",
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+    padding: 12,
+    gap: 10,
+  },
+
+  actionButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: "#111F33",
+    gap: 7,
+  },
+
+  renameText: {
+    color: "#60A5FA",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  deleteText: {
+    color: "#EF4444",
+    fontSize: 14,
+    fontWeight: "600",
   },
 });

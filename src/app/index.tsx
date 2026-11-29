@@ -5,20 +5,31 @@ import {
   View,
   Pressable,
   FlatList,
+  Alert,
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { VoiceNote } from "../types/voiceNote";
 import VoiceNoteCard from "../components/voiceNoteCard";
+import RenameVoiceNote from "../components/RenameVoiceNote";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const [voiceNotes, setVoiceNotes] = useState<VoiceNote[]>([]);
+
+  const [voiceNotes, setVoiceNotes] =
+    useState<VoiceNote[]>([]);
+
+  const [selectedId, setSelectedId] =
+    useState<string | null>(null);
+
+  const [renameNote, setRenameNote] =
+    useState<VoiceNote | null>(null);
 
   const loadVoiceNotes = async () => {
     try {
-      const savedNotes = await AsyncStorage.getItem("voiceNotes");
+      const savedNotes =
+        await AsyncStorage.getItem("voiceNotes");
 
       if (savedNotes) {
         setVoiceNotes(JSON.parse(savedNotes));
@@ -26,7 +37,10 @@ export default function HomeScreen() {
         setVoiceNotes([]);
       }
     } catch (error) {
-      console.log("Error loading voice notes:", error);
+      console.log(
+        "Error loading voice notes:",
+        error
+      );
     }
   };
 
@@ -36,9 +50,85 @@ export default function HomeScreen() {
     }, [])
   );
 
+  const deleteVoiceNote = async (
+    id: string
+  ) => {
+    Alert.alert(
+      "Delete Voice Note",
+      "Are you sure you want to delete this voice note?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              const updatedNotes =
+                voiceNotes.filter(
+                  (note) => note.id !== id
+                );
+
+              await AsyncStorage.setItem(
+                "voiceNotes",
+                JSON.stringify(updatedNotes)
+              );
+
+              setVoiceNotes(updatedNotes);
+              setSelectedId(null);
+            } catch (error) {
+              console.log(
+                "Error deleting voice note:",
+                error
+              );
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const renameVoiceNote = async (
+    newName: string
+  ) => {
+    if (!renameNote) {
+      return;
+    }
+
+    try {
+      const updatedNotes =
+        voiceNotes.map((note) =>
+          note.id === renameNote.id
+            ? {
+                ...note,
+                name: newName,
+              }
+            : note
+        );
+
+      await AsyncStorage.setItem(
+        "voiceNotes",
+        JSON.stringify(updatedNotes)
+      );
+
+      setVoiceNotes(updatedNotes);
+      setRenameNote(null);
+      setSelectedId(null);
+    } catch (error) {
+      console.log(
+        "Error renaming voice note:",
+        error
+      );
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Voice Journal</Text>
+      <Text style={styles.title}>
+        Voice Journal
+      </Text>
 
       <Text style={styles.subtitle}>
         Record and save your thoughts
@@ -57,7 +147,8 @@ export default function HomeScreen() {
           </Text>
 
           <Text style={styles.emptyText}>
-            Tap the microphone to record your first voice note.
+            Tap the microphone to record your first
+            voice note.
           </Text>
         </View>
       ) : (
@@ -65,10 +156,34 @@ export default function HomeScreen() {
           data={voiceNotes}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <VoiceNoteCard voiceNote={item} />
+            <VoiceNoteCard
+              voiceNote={item}
+              isSelected={selectedId === item.id}
+              onLongPress={() => {
+                setSelectedId(
+                  selectedId === item.id
+                    ? null
+                    : item.id
+                );
+              }}
+              onRename={() => {
+                setRenameNote(item);
+              }}
+              onDelete={() => {
+                deleteVoiceNote(item.id);
+              }}
+            />
           )}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
+        />
+      )}
+
+      {renameNote && (
+        <RenameVoiceNote
+          currentName={renameNote.name}
+          onRename={renameVoiceNote}
+          onCancel={() => setRenameNote(null)}
         />
       )}
 
