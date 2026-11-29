@@ -8,6 +8,7 @@ import {
   Text,
   View,
   Pressable,
+  KeyboardAvoidingView,
   FlatList,
   Alert,
 } from "react-native";
@@ -144,7 +145,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView style={styles.container}>
       <Text style={styles.title}>
         Voice Journal
       </Text>
@@ -238,7 +239,7 @@ export default function HomeScreen() {
           color="#FFFFFF"
         />
       </Pressable>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
