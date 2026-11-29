@@ -47,9 +47,17 @@ export default function AudioPlayer({
   const togglePlayback = () => {
     if (status.playing) {
       player.pause();
-    } else {
-      player.play();
+      return;
     }
+
+    if (
+      status.duration > 0 &&
+      status.currentTime >= status.duration
+    ) {
+      player.seekTo(0);
+    }
+
+    player.play();
   };
 
   return (
@@ -77,9 +85,12 @@ export default function AudioPlayer({
               {
                 width: `${
                   status.duration > 0
-                    ? (status.currentTime /
-                        status.duration) *
-                      100
+                    ? Math.min(
+                        (status.currentTime /
+                          status.duration) *
+                          100,
+                        100
+                      )
                     : 0
                 }%`,
               },
