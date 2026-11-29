@@ -12,12 +12,14 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { VoiceNote } from "../types/voiceNote";
+import AudioPlayer from "../components/AudioPlayer";
 
 export default function VoiceNoteScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
 
-  const [voiceNote, setVoiceNote] = useState<VoiceNote | null>(null);
+  const [voiceNote, setVoiceNote] =
+    useState<VoiceNote | null>(null);
 
   useEffect(() => {
     loadVoiceNote();
@@ -120,17 +122,10 @@ export default function VoiceNoteScreen() {
         </Text>
 
         <View style={styles.playerContainer}>
-          <Pressable style={styles.playButton}>
-            <Ionicons
-              name="play"
-              size={32}
-              color="#FFFFFF"
-            />
-          </Pressable>
-
-          <Text style={styles.playerText}>
-            Play Voice Note
-          </Text>
+          <AudioPlayer
+            uri={voiceNote.uri}
+            duration={voiceNote.duration}
+          />
         </View>
       </View>
     </View>
@@ -186,27 +181,7 @@ const styles = StyleSheet.create({
 
   playerContainer: {
     width: "100%",
-    height: 180,
-    backgroundColor: "#111F33",
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
     marginTop: 50,
-  },
-
-  playButton: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: "#60A5FA",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  playerText: {
-    color: "#94A3B8",
-    fontSize: 14,
-    marginTop: 12,
   },
 
   loadingText: {
