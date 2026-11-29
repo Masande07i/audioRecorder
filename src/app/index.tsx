@@ -22,6 +22,7 @@ import { VoiceNote } from "../types/voiceNote";
 import VoiceNoteCard from "../components/voiceNoteCard";
 import RenameVoiceNote from "../components/RenameVoiceNote";
 import SearchVoiceNotes from "../components/SearchVoiceNotes";
+import SortVoiceNotes from "../components/SortVoiceNotes";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -37,6 +38,9 @@ export default function HomeScreen() {
 
   const [searchText, setSearchText] =
     useState("");
+
+  const [sortOrder, setSortOrder] =
+    useState<"newest" | "oldest">("newest");
 
   const loadVoiceNotes = async () => {
     try {
@@ -63,12 +67,29 @@ export default function HomeScreen() {
   );
 
   const filteredVoiceNotes = useMemo(() => {
-    return voiceNotes.filter((voiceNote) =>
-      voiceNote.name
-        .toLowerCase()
-        .includes(searchText.toLowerCase())
+    const filteredNotes = voiceNotes.filter(
+      (voiceNote) =>
+        voiceNote.name
+          .toLowerCase()
+          .includes(searchText.toLowerCase())
     );
-  }, [voiceNotes, searchText]);
+
+    return [...filteredNotes].sort((a, b) => {
+      const dateA = new Date(
+        a.createdAt
+      ).getTime();
+
+      const dateB = new Date(
+        b.createdAt
+      ).getTime();
+
+      if (sortOrder === "newest") {
+        return dateB - dateA;
+      }
+
+      return dateA - dateB;
+    });
+  }, [voiceNotes, searchText, sortOrder]);
 
   const deleteVoiceNote = async (
     id: string
@@ -145,7 +166,10 @@ export default function HomeScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior="padding"
+    >
       <Text style={styles.title}>
         Voice Journal
       </Text>
@@ -159,41 +183,45 @@ export default function HomeScreen() {
         onChangeText={setSearchText}
       />
 
-              
-          {voiceNotes.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <Ionicons
-                name="mic-outline"
-                size={50}
-                color="#475569"
-              />
+      <SortVoiceNotes
+        value={sortOrder}
+        onChange={setSortOrder}
+      />
 
-              <Text style={styles.emptyTitle}>
-                No voice notes yet
-              </Text>
+      {voiceNotes.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Ionicons
+            name="mic-outline"
+            size={50}
+            color="#475569"
+          />
 
-              <Text style={styles.emptyText}>
-                Tap the microphone to record your first
-                voice note.
-              </Text>
-            </View>
-          ) : filteredVoiceNotes.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <Ionicons
-                name="search-outline"
-                size={50}
-                color="#475569"
-              />
+          <Text style={styles.emptyTitle}>
+            No voice notes yet
+          </Text>
 
-              <Text style={styles.emptyTitle}>
-                No voice notes found
-              </Text>
+          <Text style={styles.emptyText}>
+            Tap the microphone to record your first
+            voice note.
+          </Text>
+        </View>
+      ) : filteredVoiceNotes.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Ionicons
+            name="search-outline"
+            size={50}
+            color="#475569"
+          />
 
-              <Text style={styles.emptyText}>
-                Try searching with a different name.
-              </Text>
-            </View>
-          ) : (
+          <Text style={styles.emptyTitle}>
+            No voice notes found
+          </Text>
+
+          <Text style={styles.emptyText}>
+            Try searching with a different name.
+          </Text>
+        </View>
+      ) : (
         <FlatList
           data={filteredVoiceNotes}
           keyExtractor={(item) => item.id}

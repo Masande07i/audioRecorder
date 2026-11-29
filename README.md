@@ -1,4 +1,8 @@
-# Welcome to your Expo app 👋
+# Audio Recorder
+
+## project picture
+
+<img src="https://socialify.git.ci/Masande07i/audioRecorder/image?language=1&owner=1&name=1&stargazers=1&theme=Light" alt="audioRecorder" width="640" height="320" />
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
