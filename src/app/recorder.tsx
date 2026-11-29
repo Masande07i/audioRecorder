@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -19,20 +19,48 @@ import { VoiceNote } from "../types/voiceNote";
 
 export default function RecorderScreen() {
   const router = useRouter();
-  const [isRecording, setIsRecording] = useState(false);
 
-  const recorder = useAudioRecorder(
-    RecordingPresets.HIGH_QUALITY
-  );
+  const [isRecording, setIsRecording] =
+    useState(false);
+
+  const [waveformBars, setWaveformBars] =
+    useState([
+      20, 35, 50, 30, 65, 45, 70, 40, 60, 30, 50, 75, 35,
+    ]);
+
+  const recorder =
+    useAudioRecorder(
+      RecordingPresets.HIGH_QUALITY
+    );
 
   const recorderState =
     useAudioRecorderState(recorder);
 
-  const waveformBars = [
-    20, 35, 50, 30, 65, 45, 70, 40, 60, 30, 50, 75, 35,
-  ];
+  useEffect(() => {
+    if (!isRecording) {
+      return;
+    }
 
-  const formatTime = (milliseconds: number) => {
+    const interval = setInterval(() => {
+      setWaveformBars(
+        Array.from(
+          { length: 13 },
+          () =>
+            Math.floor(
+              Math.random() * 60
+            ) + 20
+        )
+      );
+    }, 150);
+
+    return () => {
+      clearInterval(interval);
+    };
+  }, [isRecording]);
+
+  const formatTime = (
+    milliseconds: number
+  ) => {
     const totalSeconds = Math.floor(
       milliseconds / 1000
     );
@@ -68,9 +96,13 @@ export default function RecorderScreen() {
         );
 
       if (match) {
-        const number = Number(match[1]);
+        const number = Number(
+          match[1]
+        );
 
-        if (number > highestNumber) {
+        if (
+          number > highestNumber
+        ) {
           highestNumber = number;
         }
       }
@@ -97,6 +129,7 @@ export default function RecorderScreen() {
     }
 
     await recorder.prepareToRecordAsync();
+
     recorder.record();
 
     setIsRecording(true);
@@ -133,25 +166,33 @@ export default function RecorderScreen() {
 
       const voiceNote: VoiceNote = {
         id: Date.now().toString(),
+
         name: generateAudioName(
           voiceNotes
         ),
+
         uri: uri,
+
         duration: duration,
+
         createdAt:
           new Date().toISOString(),
       };
 
-      voiceNotes.push(voiceNote);
+      voiceNotes.push(
+        voiceNote
+      );
 
       await AsyncStorage.setItem(
         "voiceNotes",
-        JSON.stringify(voiceNotes)
+        JSON.stringify(
+          voiceNotes
+        )
       );
 
       Alert.alert(
         "Recording Saved",
-        `${voiceNote.name}\nDuration: ${formatTime(
+        `Duration: ${formatTime(
           duration
         )}`
       );
@@ -190,7 +231,9 @@ export default function RecorderScreen() {
               key={index}
               style={[
                 styles.waveBar,
-                { height },
+                {
+                  height,
+                },
               ]}
             />
           )
@@ -278,7 +321,7 @@ const styles = StyleSheet.create({
   },
 
   waveBar: {
-    width: 2,
+    width: 3,
     backgroundColor: "#60A5FA",
     borderRadius: 4,
   },

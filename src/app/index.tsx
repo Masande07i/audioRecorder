@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   recordButton: {
     position: "absolute",
     bottom: 30,
-    right: 24,
+    right: 154,
     width: 64,
     height: 64,
     borderRadius: 32,
