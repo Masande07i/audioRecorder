@@ -23,6 +23,9 @@ export default function RecorderScreen() {
   const [isRecording, setIsRecording] =
     useState(false);
 
+  const [isPaused, setIsPaused] =
+    useState(false);
+
   const [waveformBars, setWaveformBars] =
     useState([
       20, 35, 50, 30, 65, 45, 70, 40, 60, 30, 50, 75, 35,
@@ -37,7 +40,10 @@ export default function RecorderScreen() {
     useAudioRecorderState(recorder);
 
   useEffect(() => {
-    if (!isRecording) {
+    if (
+      !isRecording ||
+      isPaused
+    ) {
       return;
     }
 
@@ -56,7 +62,10 @@ export default function RecorderScreen() {
     return () => {
       clearInterval(interval);
     };
-  }, [isRecording]);
+  }, [
+    isRecording,
+    isPaused,
+  ]);
 
   const formatTime = (
     milliseconds: number
@@ -73,7 +82,8 @@ export default function RecorderScreen() {
       (totalSeconds % 3600) / 60
     );
 
-    const seconds = totalSeconds % 60;
+    const seconds =
+      totalSeconds % 60;
 
     return `${hours
       .toString()
@@ -89,24 +99,27 @@ export default function RecorderScreen() {
   ) => {
     let highestNumber = 0;
 
-    voiceNotes.forEach((voiceNote) => {
-      const match =
-        voiceNote.name.match(
-          /^Audio (\d+)$/
-        );
+    voiceNotes.forEach(
+      (voiceNote) => {
+        const match =
+          voiceNote.name.match(
+            /^Audio (\d+)$/
+          );
 
-      if (match) {
-        const number = Number(
-          match[1]
-        );
+        if (match) {
+          const number =
+            Number(match[1]);
 
-        if (
-          number > highestNumber
-        ) {
-          highestNumber = number;
+          if (
+            number >
+            highestNumber
+          ) {
+            highestNumber =
+              number;
+          }
         }
       }
-    });
+    );
 
     const nextNumber =
       highestNumber + 1;
@@ -116,106 +129,133 @@ export default function RecorderScreen() {
       .padStart(9, "0")}`;
   };
 
-  const startRecording = async () => {
-    const permission =
-      await AudioModule.requestRecordingPermissionsAsync();
+  const startRecording =
+    async () => {
+      const permission =
+        await AudioModule.requestRecordingPermissionsAsync();
 
-    if (!permission.granted) {
-      Alert.alert(
-        "Microphone Permission",
-        "Please allow microphone access to record voice notes."
-      );
-      return;
-    }
+      if (!permission.granted) {
+        Alert.alert(
+          "Microphone Permission",
+          "Please allow microphone access to record voice notes."
+        );
+        return;
+      }
 
-    await recorder.prepareToRecordAsync();
+      await recorder.prepareToRecordAsync();
 
-    recorder.record();
+      recorder.record();
 
-    setIsRecording(true);
-  };
+      setIsRecording(true);
+      setIsPaused(false);
+    };
 
-  const stopRecording = async () => {
-    await recorder.stop();
+  const togglePause =
+    () => {
+      if (!isRecording) {
+        return;
+      }
 
-    setIsRecording(false);
+      if (isPaused) {
+        recorder.record();
+        setIsPaused(false);
+      } else {
+        recorder.pause();
+        setIsPaused(true);
+      }
+    };
 
-    const duration =
-      recorderState.durationMillis;
+  const stopRecording =
+    async () => {
+      await recorder.stop();
 
-    const uri = recorder.uri;
+      setIsRecording(false);
+      setIsPaused(false);
 
-    if (!uri) {
-      Alert.alert(
-        "Error",
-        "The recording could not be saved."
-      );
-      return;
-    }
+      const duration =
+        recorderState.durationMillis;
 
-    try {
-      const existingNotes =
-        await AsyncStorage.getItem(
-          "voiceNotes"
+      const uri =
+        recorder.uri;
+
+      if (!uri) {
+        Alert.alert(
+          "Error",
+          "The recording could not be saved."
+        );
+        return;
+      }
+
+      try {
+        const existingNotes =
+          await AsyncStorage.getItem(
+            "voiceNotes"
+          );
+
+        const voiceNotes: VoiceNote[] =
+          existingNotes
+            ? JSON.parse(
+                existingNotes
+              )
+            : [];
+
+        const voiceNote: VoiceNote =
+          {
+            id: Date.now().toString(),
+
+            name:
+              generateAudioName(
+                voiceNotes
+              ),
+
+            uri: uri,
+
+            duration:
+              duration,
+
+            createdAt:
+              new Date().toISOString(),
+          };
+
+        voiceNotes.push(
+          voiceNote
         );
 
-      const voiceNotes: VoiceNote[] =
-        existingNotes
-          ? JSON.parse(existingNotes)
-          : [];
+        await AsyncStorage.setItem(
+          "voiceNotes",
+          JSON.stringify(
+            voiceNotes
+          )
+        );
 
-      const voiceNote: VoiceNote = {
-        id: Date.now().toString(),
+        Alert.alert(
+          "Recording Saved",
+          `Duration: ${formatTime(
+            duration
+          )}`
+        );
 
-        name: generateAudioName(
-          voiceNotes
-        ),
+        router.back();
+      } catch (error) {
+        console.log(
+          "Error saving voice note:",
+          error
+        );
 
-        uri: uri,
-
-        duration: duration,
-
-        createdAt:
-          new Date().toISOString(),
-      };
-
-      voiceNotes.push(
-        voiceNote
-      );
-
-      await AsyncStorage.setItem(
-        "voiceNotes",
-        JSON.stringify(
-          voiceNotes
-        )
-      );
-
-      Alert.alert(
-        "Recording Saved",
-        `Duration: ${formatTime(
-          duration
-        )}`
-      );
-
-      router.back();
-    } catch (error) {
-      console.log(
-        "Error saving voice note:",
-        error
-      );
-
-      Alert.alert(
-        "Error",
-        "The recording could not be saved."
-      );
-    }
-  };
+        Alert.alert(
+          "Error",
+          "The recording could not be saved."
+        );
+      }
+    };
 
   return (
     <View style={styles.container}>
       <Pressable
         style={styles.backButton}
-        onPress={() => router.back()}
+        onPress={() =>
+          router.back()
+        }
       >
         <Ionicons
           name="arrow-back"
@@ -226,7 +266,10 @@ export default function RecorderScreen() {
 
       <View style={styles.waveform}>
         {waveformBars.map(
-          (height, index) => (
+          (
+            height,
+            index
+          ) => (
             <View
               key={index}
               style={[
@@ -240,50 +283,87 @@ export default function RecorderScreen() {
         )}
       </View>
 
-      <Text style={styles.timer}>
+      <Text
+        style={styles.timer}
+      >
         {formatTime(
           recorderState.durationMillis
         )}
       </Text>
 
-      <Text style={styles.status}>
-        {isRecording
-          ? "Recording..."
-          : "Ready to record"}
+      <Text
+        style={styles.status}
+      >
+        {!isRecording
+          ? "Ready to record"
+          : isPaused
+          ? "Recording paused"
+          : "Recording..."}
       </Text>
 
       <View
-        style={styles.bottomControls}
+        style={
+          styles.bottomControls
+        }
       >
-        <Pressable
-          style={[
-            styles.recordButton,
-            isRecording &&
-              styles.stopButton,
-          ]}
-          onPress={
-            isRecording
-              ? stopRecording
-              : startRecording
-          }
+        <View
+          style={styles.buttons}
         >
-          <Ionicons
-            name={
+          {isRecording && (
+            <Pressable
+              style={
+                styles.pauseButton
+              }
+              onPress={
+                togglePause
+              }
+            >
+              <Ionicons
+                name={
+                  isPaused
+                    ? "play"
+                    : "pause"
+                }
+                size={30}
+                color="#FFFFFF"
+              />
+            </Pressable>
+          )}
+
+          <Pressable
+            style={[
+              styles.recordButton,
+              isRecording &&
+                styles.stopButton,
+            ]}
+            onPress={
               isRecording
-                ? "stop"
-                : "mic"
+                ? stopRecording
+                : startRecording
             }
-            size={36}
-            color="#FFFFFF"
-          />
-        </Pressable>
+          >
+            <Ionicons
+              name={
+                isRecording
+                  ? "stop"
+                  : "mic"
+              }
+              size={36}
+              color="#FFFFFF"
+            />
+          </Pressable>
+        </View>
 
         <Text
-          style={styles.instruction}
+          style={
+            styles.instruction
+          }
         >
-          {isRecording
-            ? "Tap to stop recording"
-            : "Tap to start recording"}
+          {!isRecording
+            ? "Tap to start recording"
+            : isPaused
+            ? "Tap play to continue"
+            : "Tap pause to pause recording"}
         </Text>
       </View>
     </View>
@@ -293,7 +373,8 @@ export default function RecorderScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B1628",
+    backgroundColor:
+      "#0B1628",
     alignItems: "center",
     padding: 24,
   },
@@ -315,14 +396,16 @@ const styles = StyleSheet.create({
     height: 80,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent:
+      "center",
     gap: 5,
     marginTop: 100,
   },
 
   waveBar: {
     width: 3,
-    backgroundColor: "#60A5FA",
+    backgroundColor:
+      "#60A5FA",
     borderRadius: 4,
   },
 
@@ -338,17 +421,37 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  buttons: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 25,
+  },
+
+  pauseButton: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor:
+      "#172A44",
+    alignItems: "center",
+    justifyContent:
+      "center",
+  },
+
   recordButton: {
     width: 90,
     height: 90,
     borderRadius: 45,
-    backgroundColor: "#60A5FA",
+    backgroundColor:
+      "#60A5FA",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent:
+      "center",
   },
 
   stopButton: {
-    backgroundColor: "#EF4444",
+    backgroundColor:
+      "#EF4444",
   },
 
   instruction: {
