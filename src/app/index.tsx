@@ -1,30 +1,47 @@
-import {useCallback,useMemo,useState,} from "react";
-import {StyleSheet,Text,View,Pressable,KeyboardAvoidingView,FlatList,Alert,
+import {
+  useCallback,
+  useMemo,useState
+} from "react";
+import {
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+  KeyboardAvoidingView,
+  FlatList,
 } from "react-native";
-import {useRouter,useFocusEffect,
+import {
+  useRouter,
+  useFocusEffect,
 } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { VoiceNote } from "../types/voiceNote";
 import VoiceNoteCard from "../components/voiceNoteCard";
 import RenameVoiceNote from "../components/RenameVoiceNote";
 import SearchVoiceNotes from "../components/SearchVoiceNotes";
 import SortVoiceNotes from "../components/SortVoiceNotes";
-import {getVoiceNotes,deleteVoiceNote as removeVoiceNote,renameVoiceNote as updateVoiceNote,
-} from "../services/voiceNoteStorage";
+import useVoiceNotes from "../hooks/useVoiceNotes";
 
 export default function HomeScreen() {
   const router = useRouter();
 
-  const [voiceNotes, setVoiceNotes] =useState<VoiceNote[]>([]);
-  const [selectedId, setSelectedId] =useState<string | null>(null);
-  const [renameNote, setRenameNote] =useState<VoiceNote | null>(null);
-  const [searchText, setSearchText] =useState("");
-  const [sortOrder, setSortOrder] =useState<"newest" | "oldest">("newest");
+  const {
+    voiceNotes,
+    selectedId,
+    setSelectedId,
+    renameNote,
+    setRenameNote,
+    loadVoiceNotes,
+    deleteVoiceNote,
+    renameVoiceNote,
+  } = useVoiceNotes();
 
-  const loadVoiceNotes = async () => {
-    const notes = await getVoiceNotes();
-    setVoiceNotes(notes);
-  };
+  const [searchText, setSearchText] =
+    useState("");
+
+  const [sortOrder, setSortOrder] =
+    useState<"newest" | "oldest">(
+      "newest"
+    );
 
   useFocusEffect(
     useCallback(() => {
@@ -67,74 +84,6 @@ export default function HomeScreen() {
     searchText,
     sortOrder,
   ]);
-
-  const deleteVoiceNote = async (
-    id: string
-  ) => {
-    Alert.alert(
-      "Delete Voice Note",
-      "Are you sure you want to delete this voice note?",
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const updatedNotes =
-                await removeVoiceNote(
-                  voiceNotes,
-                  id
-                );
-
-              setVoiceNotes(
-                updatedNotes
-              );
-
-              setSelectedId(null);
-            } catch (error) {
-              console.log(
-                "Error deleting voice note:",
-                error
-              );
-            }
-          },
-        },
-      ]
-    );
-  };
-
-  const renameVoiceNote = async (
-    newName: string
-  ) => {
-    if (!renameNote) {
-      return;
-    }
-
-    try {
-      const updatedNotes =
-        await updateVoiceNote(
-          voiceNotes,
-          renameNote.id,
-          newName
-        );
-
-      setVoiceNotes(
-        updatedNotes
-      );
-
-      setRenameNote(null);
-      setSelectedId(null);
-    } catch (error) {
-      console.log(
-        "Error renaming voice note:",
-        error
-      );
-    }
-  };
 
   return (
     <KeyboardAvoidingView
