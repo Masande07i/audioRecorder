@@ -1,4 +1,7 @@
-import { useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
 import {
   StyleSheet,
   Text,
@@ -22,10 +25,18 @@ export default function RenameVoiceNote({
   onRename,
   onCancel,
 }: RenameVoiceNoteProps) {
-  const [name, setName] = useState(currentName);
+  const [name, setName] =
+    useState(currentName);
+
+  useEffect(() => {
+    if (visible) {
+      setName(currentName);
+    }
+  }, [visible, currentName]);
 
   const handleRename = () => {
-    const trimmedName = name.trim();
+    const trimmedName =
+      name.trim();
 
     if (!trimmedName) {
       return;
@@ -106,16 +117,19 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "space-between",
   },
+
   title: {
     color: "#FFFFFF",
     fontSize: 20,
     fontWeight: "600",
   },
+
   subtitle: {
     color: "#94A3B8",
     fontSize: 14,
     marginTop: 6,
   },
+
   closeButton: {
     width: 36,
     height: 36,
@@ -124,6 +138,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   input: {
     backgroundColor: "#172A44",
     borderRadius: 12,
@@ -133,18 +148,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginTop: 25,
   },
+
   buttons: {
     flexDirection: "row",
     justifyContent: "flex-end",
     marginTop: 20,
     gap: 10,
   },
+
   cancelButton: {
     paddingHorizontal: 18,
     paddingVertical: 11,
     borderRadius: 10,
     backgroundColor: "#263A55",
   },
+
   saveButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -154,11 +172,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#60A5FA",
     gap: 6,
   },
+
   cancelText: {
     color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "600",
   },
+
   saveText: {
     color: "#FFFFFF",
     fontSize: 14,
