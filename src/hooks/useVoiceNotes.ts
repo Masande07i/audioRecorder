@@ -1,4 +1,7 @@
-import { useState } from "react";
+import {
+  useMemo,
+  useState,
+} from "react";
 import { Alert } from "react-native";
 import { VoiceNote } from "../types/voiceNote";
 import {
@@ -7,15 +10,25 @@ import {
   renameVoiceNote as updateVoiceNote,
 } from "../services/voiceNoteStorage";
 
+type SortOption =
+  | "newest"
+  | "oldest";
+
 export default function useVoiceNotes() {
   const [voiceNotes, setVoiceNotes] =
     useState<VoiceNote[]>([]);
 
+  const [selectedId, setSelectedId] =
+    useState<string | null>(null);
+
   const [renameNote, setRenameNote] =
     useState<VoiceNote | null>(null);
 
-  const [selectedId, setSelectedId] =
-    useState<string | null>(null);
+  const [searchText, setSearchText] =
+    useState("");
+
+  const [sortOrder, setSortOrder] =
+    useState<SortOption>("newest");
 
   const loadVoiceNotes = async () => {
     const notes = await getVoiceNotes();
@@ -90,13 +103,61 @@ export default function useVoiceNotes() {
     }
   };
 
+  const filteredVoiceNotes =
+    useMemo(() => {
+      const filteredNotes =
+        voiceNotes.filter(
+          (voiceNote) =>
+            voiceNote.name
+              .toLowerCase()
+              .includes(
+                searchText.toLowerCase()
+              )
+        );
+
+      return [...filteredNotes].sort(
+        (a, b) => {
+          const dateA =
+            new Date(
+              a.createdAt
+            ).getTime();
+
+          const dateB =
+            new Date(
+              b.createdAt
+            ).getTime();
+
+          if (
+            sortOrder ===
+            "newest"
+          ) {
+            return dateB - dateA;
+          }
+
+          return dateA - dateB;
+        }
+      );
+    }, [
+      voiceNotes,
+      searchText,
+      sortOrder,
+    ]);
+
   return {
     voiceNotes,
-    setVoiceNotes,
     selectedId,
     setSelectedId,
     renameNote,
     setRenameNote,
+
+    searchText,
+    setSearchText,
+
+    sortOrder,
+    setSortOrder,
+
+    filteredVoiceNotes,
+
     loadVoiceNotes,
     deleteVoiceNote,
     renameVoiceNote,

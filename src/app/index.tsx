@@ -1,18 +1,7 @@
-import {
-  useCallback,
-  useMemo,useState
-} from "react";
-import {
-  StyleSheet,
-  Text,
-  View,
-  Pressable,
-  KeyboardAvoidingView,
-  FlatList,
+import {useCallback,} from "react";
+import {StyleSheet,Text,View,Pressable,KeyboardAvoidingView,FlatList,
 } from "react-native";
-import {
-  useRouter,
-  useFocusEffect,
+import {useRouter,useFocusEffect,
 } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import VoiceNoteCard from "../components/voiceNoteCard";
@@ -30,60 +19,21 @@ export default function HomeScreen() {
     setSelectedId,
     renameNote,
     setRenameNote,
+    searchText,
+    setSearchText,
+    sortOrder,
+    setSortOrder,
+    filteredVoiceNotes,
     loadVoiceNotes,
     deleteVoiceNote,
     renameVoiceNote,
   } = useVoiceNotes();
-
-  const [searchText, setSearchText] =
-    useState("");
-
-  const [sortOrder, setSortOrder] =
-    useState<"newest" | "oldest">(
-      "newest"
-    );
 
   useFocusEffect(
     useCallback(() => {
       loadVoiceNotes();
     }, [])
   );
-
-  const filteredVoiceNotes = useMemo(() => {
-    const filteredNotes =
-      voiceNotes.filter(
-        (voiceNote) =>
-          voiceNote.name
-            .toLowerCase()
-            .includes(
-              searchText.toLowerCase()
-            )
-      );
-
-    return [...filteredNotes].sort(
-      (a, b) => {
-        const dateA = new Date(
-          a.createdAt
-        ).getTime();
-
-        const dateB = new Date(
-          b.createdAt
-        ).getTime();
-
-        if (
-          sortOrder === "newest"
-        ) {
-          return dateB - dateA;
-        }
-
-        return dateA - dateB;
-      }
-    );
-  }, [
-    voiceNotes,
-    searchText,
-    sortOrder,
-  ]);
 
   return (
     <KeyboardAvoidingView
@@ -249,7 +199,7 @@ const styles = StyleSheet.create({
   },
 
   headerText: {
-    flex: 1,
+    width: "100%",
   },
 
   title: {
