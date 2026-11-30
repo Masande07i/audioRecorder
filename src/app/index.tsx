@@ -1,67 +1,29 @@
-import {
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
-import {
-  StyleSheet,
-  Text,
-  View,
-  Pressable,
-  KeyboardAvoidingView,
-  FlatList,
-  Alert,
+import {useCallback,useMemo,useState,} from "react";
+import {StyleSheet,Text,View,Pressable,KeyboardAvoidingView,FlatList,Alert,
 } from "react-native";
-import {
-  useRouter,
-  useFocusEffect,
+import {useRouter,useFocusEffect,
 } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { VoiceNote } from "../types/voiceNote";
 import VoiceNoteCard from "../components/voiceNoteCard";
 import RenameVoiceNote from "../components/RenameVoiceNote";
 import SearchVoiceNotes from "../components/SearchVoiceNotes";
 import SortVoiceNotes from "../components/SortVoiceNotes";
+import {getVoiceNotes,deleteVoiceNote as removeVoiceNote,renameVoiceNote as updateVoiceNote,
+} from "../services/voiceNoteStorage";
 
 export default function HomeScreen() {
   const router = useRouter();
 
-  const [voiceNotes, setVoiceNotes] =
-    useState<VoiceNote[]>([]);
-
-  const [selectedId, setSelectedId] =
-    useState<string | null>(null);
-
-  const [renameNote, setRenameNote] =
-    useState<VoiceNote | null>(null);
-
-  const [searchText, setSearchText] =
-    useState("");
-
-  const [sortOrder, setSortOrder] =
-    useState<"newest" | "oldest">("newest");
+  const [voiceNotes, setVoiceNotes] =useState<VoiceNote[]>([]);
+  const [selectedId, setSelectedId] =useState<string | null>(null);
+  const [renameNote, setRenameNote] =useState<VoiceNote | null>(null);
+  const [searchText, setSearchText] =useState("");
+  const [sortOrder, setSortOrder] =useState<"newest" | "oldest">("newest");
 
   const loadVoiceNotes = async () => {
-    try {
-      const savedNotes =
-        await AsyncStorage.getItem(
-          "voiceNotes"
-        );
-
-      if (savedNotes) {
-        setVoiceNotes(
-          JSON.parse(savedNotes)
-        );
-      } else {
-        setVoiceNotes([]);
-      }
-    } catch (error) {
-      console.log(
-        "Error loading voice notes:",
-        error
-      );
-    }
+    const notes = await getVoiceNotes();
+    setVoiceNotes(notes);
   };
 
   useFocusEffect(
@@ -123,17 +85,10 @@ export default function HomeScreen() {
           onPress: async () => {
             try {
               const updatedNotes =
-                voiceNotes.filter(
-                  (note) =>
-                    note.id !== id
+                await removeVoiceNote(
+                  voiceNotes,
+                  id
                 );
-
-              await AsyncStorage.setItem(
-                "voiceNotes",
-                JSON.stringify(
-                  updatedNotes
-                )
-              );
 
               setVoiceNotes(
                 updatedNotes
@@ -161,22 +116,11 @@ export default function HomeScreen() {
 
     try {
       const updatedNotes =
-        voiceNotes.map((note) =>
-          note.id ===
-          renameNote.id
-            ? {
-                ...note,
-                name: newName,
-              }
-            : note
+        await updateVoiceNote(
+          voiceNotes,
+          renameNote.id,
+          newName
         );
-
-      await AsyncStorage.setItem(
-        "voiceNotes",
-        JSON.stringify(
-          updatedNotes
-        )
-      );
 
       setVoiceNotes(
         updatedNotes
@@ -197,24 +141,23 @@ export default function HomeScreen() {
       style={styles.container}
       behavior="padding"
     >
-        <View style={styles.header}>
-    <View style={styles.headerText}>
-      <Text style={styles.title}>
-        Voice Journal
-      </Text>
+      <View style={styles.header}>
+        <View style={styles.headerText}>
+          <Text style={styles.title}>
+            Voice Journal
+          </Text>
 
-      <Text style={styles.subtitle}>
-        Record and save your thoughts
-      </Text>
-    </View>
-  </View>
+          <Text style={styles.subtitle}>
+            Record and save your thoughts
+          </Text>
+        </View>
+      </View>
 
-  <View style={styles.sortButton}>
-    <SortVoiceNotes
-      value={sortOrder}
-      onChange={setSortOrder}
-    />
-
+      <View style={styles.sortButton}>
+        <SortVoiceNotes
+          value={sortOrder}
+          onChange={setSortOrder}
+        />
       </View>
 
       <SearchVoiceNotes
@@ -275,9 +218,7 @@ export default function HomeScreen() {
           keyExtractor={(item) =>
             item.id
           }
-          renderItem={({
-            item,
-          }) => (
+          renderItem={({ item }) => (
             <VoiceNoteCard
               voiceNote={item}
               isSelected={
@@ -289,9 +230,7 @@ export default function HomeScreen() {
                   selectedId ===
                   item.id
                 ) {
-                  setSelectedId(
-                    null
-                  );
+                  setSelectedId(null);
                 }
               }}
               onLongPress={() => {
@@ -300,9 +239,7 @@ export default function HomeScreen() {
                 );
               }}
               onRename={() => {
-                setRenameNote(
-                  item
-                );
+                setRenameNote(item);
               }}
               onDelete={() => {
                 deleteVoiceNote(
@@ -325,8 +262,7 @@ export default function HomeScreen() {
           renameNote !== null
         }
         currentName={
-          renameNote?.name ??
-          ""
+          renameNote?.name ?? ""
         }
         onRename={
           renameVoiceNote
@@ -339,9 +275,7 @@ export default function HomeScreen() {
       <Pressable
         style={styles.recordButton}
         onPress={() =>
-          router.push(
-            "/recorder"
-          )
+          router.push("/recorder")
         }
       >
         <Ionicons
@@ -357,16 +291,11 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor:
-      "#0B1628",
+    backgroundColor: "#0B1628",
     padding: 24,
   },
 
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent:
-      "space-between",
     marginTop: 30,
   },
 
@@ -379,15 +308,17 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#FFFFFF",
   },
-  sortButton: {
-  position: "absolute",
-  top: 50,
-  right: 10,
- },
+
   subtitle: {
     fontSize: 16,
     color: "#94A3B8",
     marginTop: 10,
+  },
+
+  sortButton: {
+    position: "absolute",
+    top: 50,
+    right: 10,
   },
 
   list: {
@@ -398,8 +329,7 @@ const styles = StyleSheet.create({
   emptyContainer: {
     flex: 1,
     alignItems: "center",
-    justifyContent:
-      "center",
+    justifyContent: "center",
     paddingBottom: 80,
   },
 
@@ -426,11 +356,9 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor:
-      "#60A5FA",
+    backgroundColor: "#60A5FA",
     alignItems: "center",
-    justifyContent:
-      "center",
+    justifyContent: "center",
     elevation: 5,
   },
 });
