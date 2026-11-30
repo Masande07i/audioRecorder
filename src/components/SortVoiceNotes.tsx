@@ -20,10 +20,9 @@ export default function SortVoiceNotes({
 }: SortVoiceNotesProps) {
   const [open, setOpen] = useState(false);
 
-  const selectedLabel =
-    value === "newest" ? "Newest" : "Oldest";
-
-  const handleSelect = (option: SortOption) => {
+  const handleSelect = (
+    option: SortOption
+  ) => {
     onChange(option);
     setOpen(false);
   };
@@ -31,40 +30,29 @@ export default function SortVoiceNotes({
   return (
     <View style={styles.container}>
       <Pressable
-        style={styles.sortButton}
+        style={styles.menuButton}
         onPress={() => setOpen(!open)}
       >
         <Ionicons
-          name="swap-vertical-outline"
-          size={18}
-          color="#94A3B8"
-        />
-
-        <Text style={styles.sortText}>
-          Sort by
-        </Text>
-
-        <Text style={styles.selectedText}>
-          {selectedLabel}
-        </Text>
-
-        <Ionicons
-          name={open ? "chevron-up" : "chevron-down"}
-          size={16}
-          color="#94A3B8"
+          name="menu"
+          size={30}
+          color="#FFFFFF"
         />
       </Pressable>
 
       {open && (
         <View style={styles.dropdown}>
           <Pressable
-            style={styles.dropdownOption}
-            onPress={() => handleSelect("newest")}
+            style={styles.option}
+            onPress={() =>
+              handleSelect("newest")
+            }
           >
             <Text
               style={[
                 styles.optionText,
-                value === "newest" && styles.activeText,
+                value === "newest" &&
+                  styles.activeText,
               ]}
             >
               Newest
@@ -80,13 +68,16 @@ export default function SortVoiceNotes({
           </Pressable>
 
           <Pressable
-            style={styles.dropdownOption}
-            onPress={() => handleSelect("oldest")}
+            style={styles.option}
+            onPress={() =>
+              handleSelect("oldest")
+            }
           >
             <Text
               style={[
                 styles.optionText,
-                value === "oldest" && styles.activeText,
+                value === "oldest" &&
+                  styles.activeText,
               ]}
             >
               Oldest
@@ -108,56 +99,42 @@ export default function SortVoiceNotes({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 12,
     position: "relative",
+    zIndex: 10,
   },
 
-  sortButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-end",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 10,
+  menuButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: "#111F33",
-  },
-
-  sortText: {
-    color: "#94A3B8",
-    fontSize: 13,
-    marginLeft: 6,
-  },
-
-  selectedText: {
-    color: "#FFFFFF",
-    fontSize: 13,
-    fontWeight: "600",
-    marginLeft: 4,
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   dropdown: {
     position: "absolute",
-    top: 42,
+    top: 50,
     right: 0,
-    width: 130,
+    width: 140,
     backgroundColor: "#111F33",
-    borderRadius: 10,
-    paddingVertical: 5,
-    zIndex: 10,
-    elevation: 5,
+    borderRadius: 12,
+    paddingVertical: 6,
+    elevation: 6,
+    zIndex: 20,
   },
 
-  dropdownOption: {
+  option: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
 
   optionText: {
     color: "#94A3B8",
-    fontSize: 13,
+    fontSize: 14,
   },
 
   activeText: {
