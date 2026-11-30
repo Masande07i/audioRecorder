@@ -28,13 +28,16 @@ export default function VoiceNoteScreen() {
   const loadVoiceNote = async () => {
     try {
       const savedNotes =
-        await AsyncStorage.getItem("voiceNotes");
+        await AsyncStorage.getItem(
+          "voiceNotes"
+        );
 
       if (!savedNotes) {
         return;
       }
 
-      const notes: VoiceNote[] = JSON.parse(savedNotes);
+      const notes: VoiceNote[] =
+        JSON.parse(savedNotes);
 
       const selectedNote = notes.find(
         (note) => note.id === id
@@ -49,30 +52,6 @@ export default function VoiceNoteScreen() {
         error
       );
     }
-  };
-
-  const formatTime = (milliseconds: number) => {
-    const totalSeconds = Math.floor(
-      milliseconds / 1000
-    );
-
-    const hours = Math.floor(
-      totalSeconds / 3600
-    );
-
-    const minutes = Math.floor(
-      (totalSeconds % 3600) / 60
-    );
-
-    const seconds = totalSeconds % 60;
-
-    return `${hours
-      .toString()
-      .padStart(2, "0")}:${minutes
-      .toString()
-      .padStart(2, "0")}:${seconds
-      .toString()
-      .padStart(2, "0")}`;
   };
 
   if (!voiceNote) {
@@ -102,23 +81,13 @@ export default function VoiceNoteScreen() {
         <View style={styles.iconContainer}>
           <Ionicons
             name="mic"
-            size={40}
+            size={36}
             color="#60A5FA"
           />
         </View>
 
         <Text style={styles.title}>
           {voiceNote.name}
-        </Text>
-
-        <Text style={styles.date}>
-          {new Date(
-            voiceNote.createdAt
-          ).toLocaleDateString()}
-        </Text>
-
-        <Text style={styles.duration}>
-          {formatTime(voiceNote.duration)}
         </Text>
 
         <View style={styles.playerContainer}>
@@ -146,13 +115,13 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     alignItems: "center",
-    paddingTop: 80,
+    paddingTop: 70,
   },
 
   iconContainer: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     backgroundColor: "#172A44",
     alignItems: "center",
     justifyContent: "center",
@@ -160,28 +129,15 @@ const styles = StyleSheet.create({
 
   title: {
     color: "#FFFFFF",
-    fontSize: 24,
-    fontWeight: "bold",
-    textAlign: "center",
-    marginTop: 25,
-  },
-
-  date: {
-    color: "#94A3B8",
-    fontSize: 14,
-    marginTop: 10,
-  },
-
-  duration: {
-    color: "#60A5FA",
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: "600",
-    marginTop: 8,
+    textAlign: "center",
+    marginTop: 20,
   },
 
   playerContainer: {
     width: "100%",
-    marginTop: 50,
+    marginTop: 45,
   },
 
   loadingText: {
