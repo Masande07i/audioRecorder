@@ -1,64 +1,145 @@
-# Audio Recorder
+# React Native Audio Recorder
 
 ## project picture
 
 <img src="https://socialify.git.ci/Masande07i/audioRecorder/image?language=1&owner=1&name=1&stargazers=1&theme=Light" alt="audioRecorder" width="640" height="320" />
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Overview
 
-## Get started
+The Audio Recorder is a React Native mobile application that allows users to create and manage voice notes. It works as a digital voice journal where users can record their thoughts, listen to saved recordings, rename recordings, search for voice notes, and delete recordings.
 
-1. Install dependencies
+The application stores voice notes locally on the device, allowing users to access their recordings even after closing and reopening the app.
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- **Record Voice Notes:** Record audio using the device's microphone.
+- **View Voice Notes:** Display saved recordings with their names, dates, and durations.
+- **Audio Playback:** Play and pause recorded voice notes.
+- **Playback Progress:** View the current playback time and recording duration.
+- **Rename Recordings:** Change the names of saved voice notes.
+- **Delete Recordings:** Remove recordings that are no longer needed.
+- **Search Voice Notes:** Search for recordings using their names.
+- **Sort Recordings:** Arrange voice notes from newest to oldest or oldest to newest.
+- **Microphone Permissions:** Request microphone permission before recording.
+- **Local Storage:** Save voice note information on the device using AsyncStorage.
+- **Offline Access:** Access saved recordings without an internet connection.
 
-   ```bash
-   npx expo start
-   ```
+## Technologies Used
 
-In the output, you'll find options to open the app in a
+- React Native
+- Expo
+- TypeScript
+- Expo Router
+- Expo Audio
+- AsyncStorage
+- Expo File System
+- Ionicons
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Installation and Setup
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Prerequisites
 
-## Get a fresh project
+Make sure you have the following installed:
 
-When you're ready, run:
+- Node.js
+- npm
+- Expo Go on your mobile device
+- Visual Studio Code (recommended)
+
+### 1. Clone the Repository
 
 ```bash
-npm run reset-project
+git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### 2. Navigate to the Project
 
-### Other setup steps
+```bash
+cd audioRecorder
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### 3. Install Dependencies
 
-## Learn more
+```bash
+npm install
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+### 4. Start the Application
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo start
+```
 
-## Join the community
+Scan the QR code using Expo Go to run the application on your mobile device.
 
-Join our community of developers creating universal apps.
+## Project Structure
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```text
+audioRecorder/
+│
+├── app/
+│   ├── _layout.tsx
+│   ├── index.tsx
+│   ├── recorder.tsx
+│   └── voiceNote.tsx
+│
+├── components/
+│   ├── AudioPlayer.tsx
+│   ├── RenameVoiceNote.tsx
+│   ├── RenameVoiceNoteModal.tsx
+│   ├── SearchVoiceNotes.tsx
+│   ├── SortVoiceNotes.tsx
+│   └── VoiceNoteCard.tsx
+│
+├── types/
+│   └── voiceNote.ts
+│
+├── assets/
+├── package.json
+└── README.md
+```
 
+## How to Use the Application
+
+1. Open the application to view your voice journal.
+2. Tap the microphone button to open the recording screen.
+3. Allow microphone permission when requested.
+4. Tap the microphone button to start recording.
+5. Tap the stop button to finish recording and save it.
+6. Select the play icon on a voice note to open its playback screen.
+7. Use the playback controls to play or pause the recording.
+8. Long-press a voice note to access the rename and delete options.
+9. Use the search field to find a recording by name.
+10. Use the sorting options to arrange your recordings.
+
+## Data Storage
+
+The application uses AsyncStorage to store voice note information locally on the device.
+
+Each voice note contains:
+
+- ID
+- Name
+- Audio file URI
+- Recording duration
+- Date and time created
+
+Audio recordings are stored as local files, while their information is stored using AsyncStorage.
+
+## Future Improvements
+
+- Backup and restore voice recordings.
+- Add categories for voice notes.
+- Allow users to share recordings.
+- Add additional audio playback controls.
+
+## Author
+
+**Masande**
+
+## License
+
+This project was developed for educational purposes.
 
 
 
